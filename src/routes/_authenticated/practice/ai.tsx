@@ -100,6 +100,13 @@ function AiChallengePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfg?.mode, allWords.length]);
 
+  // Warm up the next "Spot the misuse" question while the current step is being answered.
+  useEffect(() => {
+    const nextStep = steps.slice(idx + 1).find((s) => s.kind === "misuse" && !s.data);
+    if (nextStep && nextStep.kind === "misuse") gMisuse({ data: { word: nextStep.word } }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, steps.length]);
+
   if (!cfg) return <div className="p-8 text-center text-muted-foreground">No session.</div>;
   if (loading || !steps.length) {
     return (
