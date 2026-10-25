@@ -80,7 +80,7 @@ Return concise, high-quality content for a Vietnamese learner:
       }
       throw error;
     }
-  });
+}
 
 const QuizQuestionSchema = z.object({
   word_id: z.string(),
