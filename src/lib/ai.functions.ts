@@ -25,6 +25,26 @@ export const generateWordDetails = createServerFn({ method: "POST" })
     return { word };
   })
   .handler(async ({ data }): Promise<WordDetails> => {
+    // Shared cache: words translated before are returned instantly.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: cached } = await supabaseAdmin
+      .from("word_details_cache")
+      .select("payload")
+      .eq("word", data.word)
+      .maybeSingle();
+    if (cached?.payload) {
+      const parsed = WordDetailsSchema.safeParse(cached.payload);
+      if (parsed.success) return parsed.data;
+    }
+    const result = await generateFresh(data.word);
+    await supabaseAdmin
+      .from("word_details_cache")
+      .upsert({ word: data.word, payload: result }, { onConflict: "word" });
+    return result;
+  });
+
+async function generateFresh(word: string): Promise<WordDetails> {
+    const data = { word };
     const { createGateway, CHAT_MODEL } = await import("./ai-gateway.server");
     const gateway = createGateway();
     const model = gateway(CHAT_MODEL);
@@ -60,7 +80,7 @@ Return concise, high-quality content for a Vietnamese learner:
       }
       throw error;
     }
-  });
+}
 
 const QuizQuestionSchema = z.object({
   word_id: z.string(),

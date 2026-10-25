@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Plus, Search, Sparkles, Star, Trash2, Volume2, Filter, ArrowUpDown } from "lucide-react";
+import { Plus, Search, Sparkles, Star, Trash2, Volume2, Filter, ArrowUpDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { wordsQueryOptions, tagsQueryOptions } from "@/lib/queries";
@@ -61,6 +61,9 @@ function WordsPage() {
   const [busy, setBusy] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [pending, setPending] = useState<
+    { word: string; state: "translating" | "saving" | "error"; partOfSpeech?: string | null }[]
+  >([]);
   const [practiceOpen, setPracticeOpen] = useState(false);
   const isMobile = useIsMobile();
   const { add: addFromLink } = Route.useSearch();
@@ -111,9 +114,14 @@ function WordsPage() {
   async function handleAdd(overrideWord?: string) {
     const w = (overrideWord ?? newWord).trim().toLowerCase();
     if (!w) return;
+    if (pending.some((p) => p.word === w && p.state !== "error")) return;
     setBusy(true);
     setSuggestion(null);
     setValidationError(null);
+    // Run spelling check and translation in parallel.
+    const detailsPromise = generate({ data: { word: w } });
+    detailsPromise.catch(() => {});
+    let partOfSpeech: string | null = null;
     try {
       const v = await validate({ data: { word: w } });
       if (!v.ok) {
@@ -122,7 +130,28 @@ function WordsPage() {
         setBusy(false);
         return;
       }
-      const details = await generate({ data: { word: w } });
+      partOfSpeech = v.partOfSpeech ?? null;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Validation failed");
+      setBusy(false);
+      return;
+    }
+    // Validated: close dialog right away, keep translating in the background.
+    setBusy(false);
+    setAddOpen(false);
+    setNewWord("");
+    void finishAdd(w, partOfSpeech, detailsPromise);
+  }
+
+  async function finishAdd(
+    w: string,
+    partOfSpeech: string | null,
+    detailsPromise: ReturnType<typeof generate>,
+  ) {
+    setPending((p) => [...p.filter((x) => x.word !== w), { word: w, state: "translating" }]);
+    try {
+      const details = await detailsPromise;
+      setPending((p) => p.map((x) => (x.word === w ? { ...x, state: "saving" } : x)));
       const tag = tags.find((t) => t.name.toLowerCase() === details.suggested_tag.toLowerCase());
       const inserted = await create({
         data: {
@@ -135,22 +164,27 @@ function WordsPage() {
           synonyms: details.synonyms,
           antonyms: details.antonyms,
           memory_hint: details.memory_hint,
-          part_of_speech: v.partOfSpeech ?? null,
+          part_of_speech: partOfSpeech,
           tag_id: tag?.id ?? null,
           status: "new",
         },
       });
-      qc.invalidateQueries({ queryKey: ["words"] });
+      await qc.invalidateQueries({ queryKey: ["words"] });
       qc.invalidateQueries({ queryKey: ["stats"] });
-      setAddOpen(false);
-      setNewWord("");
-      toast.success(`Added "${w}"`);
-      if (inserted?.id) setSelectedId(inserted.id);
+      setPending((p) => p.filter((x) => x.word !== w));
+      toast.success(`Added "${w}"`, {
+        action: inserted?.id ? { label: "Open", onClick: () => setSelectedId(inserted.id) } : undefined,
+      });
     } catch (err) {
+      setPending((p) => p.map((x) => (x.word === w ? { ...x, state: "error", partOfSpeech } : x)));
       toast.error(err instanceof Error ? err.message : "Failed to generate word");
-    } finally {
-      setBusy(false);
     }
+  }
+
+  function retryPending(w: string, partOfSpeech: string | null) {
+    const pr = generate({ data: { word: w } });
+    pr.catch(() => {});
+    void finishAdd(w, partOfSpeech, pr);
   }
 
   return (
@@ -214,6 +248,40 @@ function WordsPage() {
           </Dialog>
         </div>
       </header>
+
+      {pending.length > 0 && (
+        <div className="mb-4 space-y-2">
+          {pending.map((p) => (
+            <div
+              key={p.word}
+              className={
+                "flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm shadow-sm " +
+                (p.state === "error" ? "border-destructive/40" : "animate-pulse")
+              }
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                {p.state === "error" ? null : <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />}
+                <span className="font-semibold">{p.word}</span>
+                <span className="text-muted-foreground">
+                  {p.state === "translating" && "Translating…"}
+                  {p.state === "saving" && "Saving…"}
+                  {p.state === "error" && "Couldn't translate"}
+                </span>
+              </div>
+              {p.state === "error" && (
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => retryPending(p.word, p.partOfSpeech ?? null)}>
+                    Retry
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setPending((x) => x.filter((y) => y.word !== p.word))}>
+                    Dismiss
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       <OverviewCard className="mb-4 lg:hidden" />
 
