@@ -178,6 +178,12 @@ function QuizPage() {
     setIdx(idx + 1);
   }
 
+  keyRef.current = {
+    pick: (i) => { if (i < q.options.length) pick(i); },
+    next: () => { void next(); },
+    canNext: showFeedback,
+  };
+
   const filled = q.filled_sentence ?? (q.type === "closest_meaning"
     ? `${q.word} ≈ ${q.options[q.answer_index]}`
     : `${q.word} — ${q.vietnamese_meaning ?? ""}`);
