@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { motion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -110,6 +111,20 @@ function QuizPage() {
 
   useEffect(() => () => cancelSpeech(), []);
 
+  // Keyboard shortcuts: 1-4 pick an answer, Enter goes to the next question.
+  const keyRef = useRef<{ pick: (i: number) => void; next: () => void; canNext: boolean } | null>(null);
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const h = keyRef.current;
+      if (!h || e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.tagName === "TEXTAREA") return;
+      if (/^[1-4]$/.test(e.key)) { e.preventDefault(); h.pick(Number(e.key) - 1); }
+      else if (e.key === "Enter" && h.canNext) { e.preventDefault(); h.next(); }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!cfg) {
     return (
       <div className="p-8 text-center">
@@ -191,7 +206,13 @@ function QuizPage() {
       </div>
       <Progress value={progress} className="mb-5" />
 
-      <div className="rounded-2xl bg-card p-4 shadow-sm sm:p-6">
+      <motion.div
+        key={idx}
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="rounded-2xl bg-card p-4 shadow-sm sm:p-6"
+      >
         <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {QUIZ_TYPE_LABELS[q.type]}
         </div>
@@ -252,7 +273,7 @@ function QuizPage() {
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-border/60 bg-background/95 px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+12px)] backdrop-blur sm:static sm:mt-4 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <Button variant="ghost" onClick={() => setIdx(Math.max(0, idx - 1))} disabled={idx === 0}>
