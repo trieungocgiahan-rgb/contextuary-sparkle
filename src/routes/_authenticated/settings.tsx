@@ -14,8 +14,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Settings — Contextuary" },
       { name: "description", content: "Manage your Contextuary profile, daily goal, and account." },
       { property: "og:title", content: "Settings — Contextuary" },

@@ -28,8 +28,11 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 
 export const Route = createFileRoute("/_authenticated/words")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "My Words — Contextuary" },
       { name: "description", content: "Your personal SAT vocabulary library with Vietnamese meanings and contextual examples." },
       { property: "og:title", content: "My Words — Contextuary" },

@@ -23,7 +23,13 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/practice/ai")({
-  head: () => ({ meta: [{ title: "AI Challenge — Contextuary" }] }),
+  staticData: { sitemap: false },
+  head: () => ({ meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },{ title: "AI Challenge — Contextuary" },
+      { name: "description", content: "Practice SAT vocabulary through context passages and sentence challenges." },
+      { property: "og:title", content: "AI Challenge — Contextuary" },
+      { property: "og:description", content: "Practice SAT vocabulary through context passages and sentence challenges." }] }),
   component: AiChallengePage,
 });
 

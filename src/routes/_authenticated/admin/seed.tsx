@@ -9,7 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admin/seed")({
-  head: () => ({ meta: [{ title: "Seed Review — Admin" }] }),
+  staticData: { sitemap: false },
+  head: () => ({ meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },{ title: "Seed Review — Contextuary Admin" },
+      { name: "description", content: "Review shared SAT vocabulary content as a Contextuary administrator." },
+      { property: "og:title", content: "Seed Review — Contextuary Admin" },
+      { property: "og:description", content: "Review shared SAT vocabulary content as a Contextuary administrator." }] }),
   component: AdminSeedPage,
 });
 

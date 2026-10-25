@@ -16,8 +16,14 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/practice/flashcards")({
+  staticData: { sitemap: false },
   head: () => ({
-    meta: [{ title: "Flashcards — Contextuary" }],
+    meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },{ title: "Flashcards — Contextuary" },
+      { name: "description", content: "Review your personal SAT vocabulary with Contextuary flashcards." },
+      { property: "og:title", content: "Flashcards — Contextuary" },
+      { property: "og:description", content: "Review your personal SAT vocabulary with Contextuary flashcards." }],
   }),
   component: FlashcardsPage,
 });
