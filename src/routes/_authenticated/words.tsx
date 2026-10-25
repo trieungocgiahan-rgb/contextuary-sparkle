@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Plus, Search, Sparkles, Star, Trash2, Volume2, Filter, ArrowUpDown } from "lucide-react";
+import { Plus, Search, Sparkles, Star, Trash2, Volume2, Filter, ArrowUpDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { wordsQueryOptions, tagsQueryOptions } from "@/lib/queries";
@@ -248,6 +248,40 @@ function WordsPage() {
           </Dialog>
         </div>
       </header>
+
+      {pending.length > 0 && (
+        <div className="mb-4 space-y-2">
+          {pending.map((p) => (
+            <div
+              key={p.word}
+              className={
+                "flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm shadow-sm " +
+                (p.state === "error" ? "border-destructive/40" : "animate-pulse")
+              }
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                {p.state === "error" ? null : <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />}
+                <span className="font-semibold">{p.word}</span>
+                <span className="text-muted-foreground">
+                  {p.state === "translating" && "Translating…"}
+                  {p.state === "saving" && "Saving…"}
+                  {p.state === "error" && "Couldn't translate"}
+                </span>
+              </div>
+              {p.state === "error" && (
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => retryPending(p.word, p.partOfSpeech ?? null)}>
+                    Retry
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setPending((x) => x.filter((y) => y.word !== p.word))}>
+                    Dismiss
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       <OverviewCard className="mb-4 lg:hidden" />
 
