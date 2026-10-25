@@ -61,6 +61,9 @@ function WordsPage() {
   const [busy, setBusy] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [pending, setPending] = useState<
+    { word: string; state: "translating" | "saving" | "error"; partOfSpeech?: string | null }[]
+  >([]);
   const [practiceOpen, setPracticeOpen] = useState(false);
   const isMobile = useIsMobile();
   const { add: addFromLink } = Route.useSearch();
@@ -182,12 +185,6 @@ function WordsPage() {
     const pr = generate({ data: { word: w } });
     pr.catch(() => {});
     void finishAdd(w, partOfSpeech, pr);
-  }
-
-  // eslint-disable-next-line no-constant-condition
-  if (false) {
-    try { /* noop */ } finally {
-    }
   }
 
   return (
