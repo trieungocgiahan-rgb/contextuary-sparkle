@@ -111,9 +111,14 @@ function WordsPage() {
   async function handleAdd(overrideWord?: string) {
     const w = (overrideWord ?? newWord).trim().toLowerCase();
     if (!w) return;
+    if (pending.some((p) => p.word === w && p.state !== "error")) return;
     setBusy(true);
     setSuggestion(null);
     setValidationError(null);
+    // Run spelling check and translation in parallel.
+    const detailsPromise = generate({ data: { word: w } });
+    detailsPromise.catch(() => {});
+    let partOfSpeech: string | null = null;
     try {
       const v = await validate({ data: { word: w } });
       if (!v.ok) {
@@ -122,7 +127,28 @@ function WordsPage() {
         setBusy(false);
         return;
       }
-      const details = await generate({ data: { word: w } });
+      partOfSpeech = v.partOfSpeech ?? null;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Validation failed");
+      setBusy(false);
+      return;
+    }
+    // Validated: close dialog right away, keep translating in the background.
+    setBusy(false);
+    setAddOpen(false);
+    setNewWord("");
+    void finishAdd(w, partOfSpeech, detailsPromise);
+  }
+
+  async function finishAdd(
+    w: string,
+    partOfSpeech: string | null,
+    detailsPromise: ReturnType<typeof generate>,
+  ) {
+    setPending((p) => [...p.filter((x) => x.word !== w), { word: w, state: "translating" }]);
+    try {
+      const details = await detailsPromise;
+      setPending((p) => p.map((x) => (x.word === w ? { ...x, state: "saving" } : x)));
       const tag = tags.find((t) => t.name.toLowerCase() === details.suggested_tag.toLowerCase());
       const inserted = await create({
         data: {
@@ -135,21 +161,32 @@ function WordsPage() {
           synonyms: details.synonyms,
           antonyms: details.antonyms,
           memory_hint: details.memory_hint,
-          part_of_speech: v.partOfSpeech ?? null,
+          part_of_speech: partOfSpeech,
           tag_id: tag?.id ?? null,
           status: "new",
         },
       });
-      qc.invalidateQueries({ queryKey: ["words"] });
+      await qc.invalidateQueries({ queryKey: ["words"] });
       qc.invalidateQueries({ queryKey: ["stats"] });
-      setAddOpen(false);
-      setNewWord("");
-      toast.success(`Added "${w}"`);
-      if (inserted?.id) setSelectedId(inserted.id);
+      setPending((p) => p.filter((x) => x.word !== w));
+      toast.success(`Added "${w}"`, {
+        action: inserted?.id ? { label: "Open", onClick: () => setSelectedId(inserted.id) } : undefined,
+      });
     } catch (err) {
+      setPending((p) => p.map((x) => (x.word === w ? { ...x, state: "error", partOfSpeech } : x)));
       toast.error(err instanceof Error ? err.message : "Failed to generate word");
-    } finally {
-      setBusy(false);
+    }
+  }
+
+  function retryPending(w: string, partOfSpeech: string | null) {
+    const pr = generate({ data: { word: w } });
+    pr.catch(() => {});
+    void finishAdd(w, partOfSpeech, pr);
+  }
+
+  // eslint-disable-next-line no-constant-condition
+  if (false) {
+    try { /* noop */ } finally {
     }
   }
 
