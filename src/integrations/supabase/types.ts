@@ -269,6 +269,24 @@ export type Database = {
         }
         Relationships: []
       }
+      word_details_cache: {
+        Row: {
+          created_at: string
+          payload: Json
+          word: string
+        }
+        Insert: {
+          created_at?: string
+          payload: Json
+          word: string
+        }
+        Update: {
+          created_at?: string
+          payload?: Json
+          word?: string
+        }
+        Relationships: []
+      }
       words: {
         Row: {
           antonyms: string[]
