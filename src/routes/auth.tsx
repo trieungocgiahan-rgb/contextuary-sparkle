@@ -10,8 +10,11 @@ import logoFlat from "@/assets/contextuary-logo.jpeg.asset.json";
 import signinBg from "@/assets/signin-bg.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Sign in — Contextuary" },
       { name: "description", content: "Sign in to your Contextuary SAT vocabulary library with Google." },
       { property: "og:title", content: "Sign in — Contextuary" },

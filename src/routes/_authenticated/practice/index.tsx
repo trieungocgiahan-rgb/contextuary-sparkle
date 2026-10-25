@@ -6,8 +6,11 @@ import { PracticePickerDialog } from "@/components/practice-picker";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/practice/")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Practice — Contextuary" },
       { name: "description", content: "Set up a quiz or flashcard session from your vocabulary." },
       { property: "og:title", content: "Practice — Contextuary" },

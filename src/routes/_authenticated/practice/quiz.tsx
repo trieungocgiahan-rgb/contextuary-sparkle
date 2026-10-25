@@ -16,9 +16,14 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/practice/quiz")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Quiz — Contextuary" },
+      { property: "og:title", content: "Quiz — Contextuary" },
+      { property: "og:description", content: "Practice your SAT vocabulary with mixed question types." },
       { name: "description", content: "Practice your SAT vocabulary with mixed question types." },
     ],
   }),

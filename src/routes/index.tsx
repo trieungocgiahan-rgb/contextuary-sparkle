@@ -11,6 +11,7 @@ import { Testimonials } from "@/components/landing/testimonials";
 import { Footer } from "@/components/landing/footer";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   beforeLoad: async () => {
     if (typeof window === "undefined") return;
     const { data } = await supabase.auth.getSession();
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Contextuary — Understand SAT words. In context. For real." },
       {
         name: "description",

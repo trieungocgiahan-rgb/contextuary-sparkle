@@ -14,8 +14,11 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/tags")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Tags — Contextuary" },
       { name: "description", content: "Organize your SAT vocabulary with custom colored tags." },
       { property: "og:title", content: "Tags — Contextuary" },

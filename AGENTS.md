@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Sitemap
+- Use the router-derived sitemap helper and require an explicit staticData.sitemap decision on every route; exclude the authenticated subtree so private pages cannot be advertised.

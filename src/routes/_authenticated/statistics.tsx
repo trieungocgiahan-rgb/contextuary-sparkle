@@ -16,8 +16,11 @@ import {
 import { STATUS_META } from "@/lib/vocab";
 
 export const Route = createFileRoute("/_authenticated/statistics")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Statistics — Contextuary" },
       { name: "description", content: "Track your SAT vocabulary progress: words learned, quiz accuracy, and mastery over time." },
       { property: "og:title", content: "Statistics — Contextuary" },
