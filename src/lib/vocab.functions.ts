@@ -57,6 +57,13 @@ export const createWord = createServerFn({ method: "POST" })
       part_of_speech: data.part_of_speech ?? null,
       is_favorite: data.is_favorite ?? false,
     };
+    const { data: dup } = await context.supabase
+      .from("words")
+      .select("id")
+      .eq("user_id", context.userId)
+      .ilike("word", row.word.replace(/[\\%_]/g, "\\$&"))
+      .limit(1);
+    if (dup && dup.length > 0) throw new Error(`You've already added "${row.word}".`);
     const { data: inserted, error } = await context.supabase
       .from("words")
       .insert(row)

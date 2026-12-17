@@ -33,3 +33,10 @@ export const QUOTES = [
   { text: "One language sets you in a corridor for life. Two languages open every door along the way.", author: "Frank Smith" },
   { text: "Language is the road map of a culture.", author: "Rita Mae Brown" },
 ];
+
+/** Finds a word the user already has, ignoring case and surrounding spaces. */
+export function findExistingWord<T extends { word: string }>(words: readonly T[], input: string): T | null {
+  const w = input.trim().toLowerCase();
+  if (!w) return null;
+  return words.find((x) => x.word.trim().toLowerCase() === w) ?? null;
+}

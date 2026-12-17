@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { wordsQueryOptions, tagsQueryOptions } from "@/lib/queries";
 import { createWord, deleteWord, updateWord, type WordRow } from "@/lib/vocab.functions";
 import { generateWordDetails } from "@/lib/ai.functions";
-import { STATUS_OPTIONS, STATUS_META } from "@/lib/vocab";
+import { STATUS_OPTIONS, STATUS_META, findExistingWord } from "@/lib/vocab";
 import { speak } from "@/lib/tts";
 
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,7 @@ function WordsPage() {
   const [busy, setBusy] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [duplicate, setDuplicate] = useState<{ id: string; word: string } | null>(null);
   const [pending, setPending] = useState<
     { word: string; state: "translating" | "saving" | "error"; partOfSpeech?: string | null }[]
   >([]);
@@ -114,10 +115,19 @@ function WordsPage() {
   async function handleAdd(overrideWord?: string) {
     const w = (overrideWord ?? newWord).trim().toLowerCase();
     if (!w) return;
-    if (pending.some((p) => p.word === w && p.state !== "error")) return;
-    setBusy(true);
     setSuggestion(null);
     setValidationError(null);
+    const existing = findExistingWord(words, w);
+    if (existing) {
+      setDuplicate(existing);
+      return;
+    }
+    setDuplicate(null);
+    if (pending.some((p) => p.word === w && p.state !== "error")) {
+      setValidationError(`"${w}" is already being added.`);
+      return;
+    }
+    setBusy(true);
     // Run spelling check and translation in parallel.
     const detailsPromise = generate({ data: { word: w } });
     detailsPromise.catch(() => {});
@@ -220,10 +230,18 @@ function WordsPage() {
                 <Input
                   placeholder="e.g. ubiquitous"
                   value={newWord}
-                  onChange={(e) => setNewWord(e.target.value)}
+                  onChange={(e) => { setNewWord(e.target.value); setDuplicate(null); }}
                   onKeyDown={(e) => e.key === "Enter" && !busy && handleAdd()}
                   autoFocus
                 />
+                {duplicate && (
+                  <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                    You've already added "{duplicate.word}".
+                    <Button size="sm" variant="outline" className="mt-2 w-full sm:ml-2 sm:mt-0 sm:w-auto" onClick={() => { setSelectedId(duplicate.id); setDuplicate(null); setAddOpen(false); setNewWord(""); }}>
+                      Open it
+                    </Button>
+                  </div>
+                )}
                 {validationError && (
                   <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                     {validationError}
