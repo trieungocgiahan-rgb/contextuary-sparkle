@@ -113,13 +113,13 @@ function FlashcardsPage() {
         <h1 className="mb-2 text-2xl font-bold">Nice work</h1>
         <p className="mb-6 text-muted-foreground">You've been through the deck.</p>
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-emerald-50 p-4">
-            <div className="text-3xl font-bold text-emerald-700">{known.length}</div>
-            <div className="text-xs text-emerald-800">Đã nhớ</div>
+          <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 p-4">
+            <div className="text-3xl font-bold text-emerald-700 dark:text-emerald-200">{known.length}</div>
+            <div className="text-xs text-emerald-800 dark:text-emerald-200">Đã nhớ</div>
           </div>
-          <div className="rounded-2xl bg-rose-50 p-4">
-            <div className="text-3xl font-bold text-rose-700">{uniqueUnknown.length}</div>
-            <div className="text-xs text-rose-800">Chưa nhớ</div>
+          <div className="rounded-2xl bg-rose-50 dark:bg-rose-500/15 p-4">
+            <div className="text-3xl font-bold text-rose-700 dark:text-rose-200">{uniqueUnknown.length}</div>
+            <div className="text-xs text-rose-800 dark:text-rose-200">Chưa nhớ</div>
           </div>
         </div>
         <div className="mt-6 flex justify-center gap-2">
@@ -209,7 +209,7 @@ function FlashcardsPage() {
         <Button
           variant="outline"
           size="lg"
-          className="h-14 border-rose-200 text-rose-700 hover:bg-rose-50 sm:h-10"
+          className="h-14 border-rose-200 dark:border-rose-500/40 text-rose-700 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/15 sm:h-10"
           onClick={markUnknown}
         >
           Chưa nhớ <span className="ml-2 hidden text-xs opacity-60 sm:inline">1 · ←</span>

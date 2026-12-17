@@ -223,7 +223,7 @@ function QuizPage() {
           {QUIZ_TYPE_LABELS[q.type]}
         </div>
         <div className="mb-5 flex items-start gap-3">
-          <h2 className="text-xl font-bold leading-relaxed sm:text-2xl">{q.prompt}</h2>
+          <h2 className="whitespace-pre-line text-xl font-bold leading-relaxed sm:text-2xl">{q.prompt}</h2>
           {q.type === "listen" && (
             <Button size="icon" variant="outline" className="shrink-0" aria-label="Play audio" onClick={() => speakText(q.play_audio!)}>
               <Volume2 className="h-5 w-5" />
@@ -243,8 +243,8 @@ function QuizPage() {
                 className={cn(
                   "flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border p-4 text-left text-base transition active:scale-[0.99] sm:min-h-0 sm:p-3 sm:text-sm",
                   !showFeedback && "hover:border-primary hover:bg-primary/5",
-                  showFeedback && isCorrect && "border-emerald-500 bg-emerald-50",
-                  showFeedback && isPicked && !isCorrect && "border-rose-500 bg-rose-50",
+                  showFeedback && isCorrect && "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15",
+                  showFeedback && isPicked && !isCorrect && "border-rose-500 bg-rose-50 dark:bg-rose-500/15",
                   showFeedback && !isCorrect && !isPicked && "opacity-60",
                 )}
               >
@@ -258,7 +258,7 @@ function QuizPage() {
 
         {showFeedback && (
           <div className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm">
-            <div className={cn("mb-2 font-semibold", correct ? "text-emerald-700" : "text-rose-700")}>
+            <div className={cn("mb-2 font-semibold", correct ? "text-emerald-700 dark:text-emerald-200" : "text-rose-700 dark:text-rose-200")}>
               {correct ? "Correct" : "Incorrect"}
             </div>
             {filled && (
@@ -268,6 +268,11 @@ function QuizPage() {
             )}
             {q.vietnamese_meaning && (
               <p className="mb-1 text-muted-foreground">{q.vietnamese_meaning}</p>
+            )}
+            {q.note && (
+              <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+                <span className="font-semibold">Dễ nhầm: </span>{q.note}
+              </p>
             )}
             {q.memory_hint && (
               <p className="text-xs italic text-muted-foreground">💡 {q.memory_hint}</p>

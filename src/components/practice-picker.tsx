@@ -28,6 +28,7 @@ const ALL_QUIZ_TYPES: QuizType[] = [
   "collocation",
   "closest_meaning",
   "listen",
+  "context_meaning",
 ];
 
 const SIZES: (10 | 20 | 50 | "all")[] = [10, 20, 50, "all"];

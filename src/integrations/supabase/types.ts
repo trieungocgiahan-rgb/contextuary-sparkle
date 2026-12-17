@@ -300,6 +300,7 @@ export type Database = {
         Row: {
           antonyms: string[]
           collocations: string[]
+          contexts: Json | null
           created_at: string
           examples: NonNullable<Json>
           id: string
@@ -320,6 +321,7 @@ export type Database = {
         Insert: {
           antonyms?: string[]
           collocations?: string[]
+          contexts?: Json | null
           created_at?: string
           examples?: NonNullable<Json>
           id?: string
@@ -339,6 +341,7 @@ export type Database = {
         Update: {
           antonyms?: string[]
           collocations?: string[]
+          contexts?: Json | null
           created_at?: string
           examples?: NonNullable<Json>
           id?: string

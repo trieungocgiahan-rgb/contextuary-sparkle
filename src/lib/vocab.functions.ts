@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { parseContexts, type WordContext } from "./word-contexts";
 
 export type WordRow = {
   id: string;
@@ -17,10 +18,12 @@ export type WordRow = {
   part_of_speech: string | null;
   is_favorite: boolean;
   created_at: string;
+  /** Other meanings in different contexts; null = not looked up yet. */
+  contexts: WordContext[] | null;
 };
 
 const SELECT_COLS =
-  "id, word, ipa, vietnamese_meaning, nuance_note, examples, collocations, synonyms, antonyms, memory_hint, status, tag_id, part_of_speech, is_favorite, created_at";
+  "id, word, ipa, vietnamese_meaning, nuance_note, examples, collocations, synonyms, antonyms, memory_hint, status, tag_id, part_of_speech, is_favorite, created_at, contexts";
 
 export const listWords = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -34,6 +37,7 @@ export const listWords = createServerFn({ method: "GET" })
     return (data ?? []).map((w) => ({
       ...w,
       examples: Array.isArray(w.examples) ? (w.examples as string[]) : [],
+      contexts: parseContexts(w.contexts),
     })) as WordRow[];
   });
 

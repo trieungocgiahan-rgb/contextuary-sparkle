@@ -2,7 +2,7 @@
 
 import type { WordRow } from "./vocab.functions";
 
-export type QuizType = "word_meaning" | "meaning_word" | "cloze" | "collocation" | "closest_meaning" | "listen";
+export type QuizType = "word_meaning" | "meaning_word" | "cloze" | "collocation" | "closest_meaning" | "listen" | "context_meaning";
 
 export const QUIZ_TYPE_LABELS: Record<QuizType, string> = {
   word_meaning: "Word → meaning",
@@ -11,6 +11,7 @@ export const QUIZ_TYPE_LABELS: Record<QuizType, string> = {
   collocation: "Collocation",
   closest_meaning: "Closest in meaning",
   listen: "Listen and choose",
+  context_meaning: "Meaning in context",
 };
 
 export type QuizQuestion = {
@@ -26,6 +27,7 @@ export type QuizQuestion = {
   vietnamese_meaning?: string | null;
   memory_hint?: string | null;
   play_audio?: string; // text to speak on load (listen questions)
+  note?: string; // extra explanation shown with the feedback (e.g. a common pitfall)
 };
 
 export type FallbackWord = {
@@ -136,7 +138,7 @@ function pickDistractors(
 }
 
 // ---------- question builders ----------
-type Ctx = { library: WordRow[]; fallback: FallbackWord[] };
+export type Ctx = { library: WordRow[]; fallback: FallbackWord[] };
 
 function buildWordMeaning(w: WordRow, ctx: Ctx): QuizQuestion | null {
   if (!w.vietnamese_meaning) return null;
@@ -266,6 +268,49 @@ function buildListen(w: WordRow, ctx: Ctx): QuizQuestion | null {
   };
 }
 
+/**
+ * "Meaning in context": shows a sentence that uses the word in one of its other
+ * meanings. The meaning the learner already knows is always offered as a trap.
+ */
+export function buildContextMeaning(w: WordRow, ctx: Ctx): QuizQuestion[] {
+  const senses = (w.contexts ?? []).filter((c) => c.example && c.vietnamese_meaning);
+  if (!senses.length) return [];
+  const out: QuizQuestion[] = [];
+  const filler = pickDistractors(w, ctx.library, ctx.fallback, "meaning");
+  const main = (w.vietnamese_meaning ?? "").trim();
+
+  senses.forEach((sense, i) => {
+    const correct = sense.vietnamese_meaning.trim();
+    const seen = new Set([normalize(correct)]);
+    const distractors: string[] = [];
+    const add = (v: string) => {
+      const key = normalize(v);
+      if (!key || seen.has(key) || distractors.length >= 3) return;
+      seen.add(key);
+      distractors.push(v);
+    };
+    add(main); // the familiar meaning is the trap
+    for (const other of shuffle(senses)) if (other !== sense) add(other.vietnamese_meaning.trim());
+    for (const v of filler?.options ?? []) add(v);
+    if (distractors.length < 3) return;
+
+    const options = shuffle([correct, ...distractors]);
+    out.push({
+      id: `cx-${w.id}-${i}`,
+      word_id: w.id,
+      word: w.word,
+      type: "context_meaning",
+      prompt: `${sense.example}\n\nIn this sentence, "${w.word}" means…`,
+      options,
+      answer_index: options.indexOf(correct),
+      filled_sentence: sense.example,
+      vietnamese_meaning: sense.label ? `${correct} (${sense.label})` : correct,
+      ...(sense.pitfall ? { note: sense.pitfall } : {}),
+    });
+  });
+  return out;
+}
+
 export function buildQuiz(params: {
   words: WordRow[];
   library: WordRow[];
@@ -297,6 +342,7 @@ export function buildQuiz(params: {
       const q = buildListen(w, ctx);
       if (q) all.push(q);
     }
+    if (enabled.has("context_meaning")) all.push(...buildContextMeaning(w, ctx));
   }
 
   const shuffled = shuffle(all);

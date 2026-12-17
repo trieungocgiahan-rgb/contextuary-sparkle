@@ -235,7 +235,7 @@ function WordsPage() {
                   autoFocus
                 />
                 {duplicate && (
-                  <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  <div role="alert" className="rounded-lg border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 p-3 text-sm text-amber-900 dark:text-amber-200">
                     You've already added "{duplicate.word}".
                     <Button size="sm" variant="outline" className="mt-2 w-full sm:ml-2 sm:mt-0 sm:w-auto" onClick={() => { setSelectedId(duplicate.id); setDuplicate(null); setAddOpen(false); setNewWord(""); }}>
                       Open it
@@ -243,7 +243,7 @@ function WordsPage() {
                   </div>
                 )}
                 {validationError && (
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  <div className="rounded-lg border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 p-3 text-sm text-amber-900 dark:text-amber-200">
                     {validationError}
                     {suggestion && (
                       <Button size="sm" variant="outline" className="mt-2 w-full sm:ml-2 sm:mt-0 sm:w-auto" onClick={() => { setNewWord(suggestion); handleAdd(suggestion); }}>

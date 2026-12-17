@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, GraduationCap, BarChart3, Tags, Settings, Sparkles, Quote, ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { BookOpen, GraduationCap, BarChart3, Tags, Settings, Sparkles, Quote, ChevronDown, PanelLeftClose, PanelLeftOpen, Moon, Sun } from "lucide-react";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { statsQueryOptions } from "@/lib/queries";
@@ -46,6 +47,7 @@ export function AppSidebar() {
   const { stats, total, pct, trend } = useStats();
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [collapsed, setCollapsed] = usePersistentToggle(SIDEBAR_COLLAPSE_KEY, false);
+  const [dark, setDark] = useDarkMode();
 
   useEffect(() => {
     const t = setInterval(() => setQuoteIdx((i) => (i + 1) % QUOTES.length), 10000);
@@ -84,6 +86,19 @@ export function AppSidebar() {
       >
         {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         {!collapsed && "Collapse"}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setDark((d) => !d)}
+        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+        className={cn(
+          "flex items-center gap-2 self-start rounded-lg py-2 text-xs text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+          collapsed ? "mx-auto w-10 justify-center px-0" : "mx-3 px-3",
+        )}
+      >
+        {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        {!collapsed && (dark ? "Light mode" : "Dark mode")}
       </button>
 
       <nav className={cn("mt-2 flex flex-col gap-1", collapsed ? "px-2" : "px-3")}>

@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Moon, Sun } from "lucide-react";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   staticData: { sitemap: false },
@@ -36,6 +38,7 @@ function SettingsPage() {
   const [displayName, setDisplayName] = useState("");
   const [dailyGoal, setDailyGoal] = useState(10);
   const [showTimer, setShowTimer] = useState(true);
+  const [dark, setDark] = useDarkMode();
 
   useEffect(() => {
     if (profile) {
@@ -105,6 +108,20 @@ function SettingsPage() {
             </div>
           </div>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>Save changes</Button>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-4">
+        <CardHeader><CardTitle>Appearance</CardTitle></CardHeader>
+        <CardContent>
+          <div className="flex gap-2" role="group" aria-label="Theme">
+            <button type="button" aria-pressed={!dark} onClick={() => setDark(false)} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm ${!dark ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+              <Sun className="h-4 w-4" /> Light
+            </button>
+            <button type="button" aria-pressed={dark} onClick={() => setDark(true)} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm ${dark ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+              <Moon className="h-4 w-4" /> Dark
+            </button>
+          </div>
         </CardContent>
       </Card>
 

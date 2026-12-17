@@ -1,0 +1,2 @@
+ALTER TABLE public.words ADD COLUMN contexts jsonb;
+COMMENT ON COLUMN public.words.contexts IS 'Other meanings of the word in different contexts (array of {label, part_of_speech, vietnamese_meaning, example, pitfall}); NULL = not looked up yet.';

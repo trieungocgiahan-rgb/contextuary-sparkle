@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppSidebar, MobileTabBar, MobileTopBar, SIDEBAR_COLLAPSE_KEY } from "@/components/app-sidebar";
 import { usePersistentToggle } from "@/hooks/use-persistent-toggle";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 export const Route = createFileRoute("/_authenticated")({
   staticData: { sitemap: "exclude-subtree" },
@@ -19,6 +21,14 @@ function AuthenticatedLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const immersive = pathname.startsWith("/practice/");
   const [collapsed] = usePersistentToggle(SIDEBAR_COLLAPSE_KEY, false);
+  const [dark] = useDarkMode();
+
+  // Dark mode only applies inside the signed-in app, not the public pages.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", dark);
+    return () => root.classList.remove("dark");
+  }, [dark]);
 
   return (
     <div className="min-h-screen bg-background">

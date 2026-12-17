@@ -232,8 +232,8 @@ function PassageStep({
             className={cn(
               "flex w-full items-center justify-between rounded-lg border p-3 text-left text-sm transition",
               !showFeedback && "hover:border-primary hover:bg-primary/5",
-              showFeedback && i === q.answer_index && "border-emerald-500 bg-emerald-50",
-              showFeedback && step.picked === i && i !== q.answer_index && "border-rose-500 bg-rose-50",
+              showFeedback && i === q.answer_index && "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15",
+              showFeedback && step.picked === i && i !== q.answer_index && "border-rose-500 bg-rose-50 dark:bg-rose-500/15",
             )}
           >
             <span>{opt}</span>
@@ -244,7 +244,7 @@ function PassageStep({
       </div>
       {showFeedback && (
         <>
-          <div className={cn("mt-4 rounded-lg border p-3 text-sm", correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900")}>
+          <div className={cn("mt-4 rounded-lg border p-3 text-sm", correct ? "border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-200" : "border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 text-rose-900 dark:text-rose-200")}>
             {q.explanation}
           </div>
           <Button className="mt-4 w-full" onClick={next}>
@@ -295,8 +295,8 @@ function MisuseStep({
             className={cn(
               "block w-full rounded-lg border p-4 text-left text-sm transition",
               !showFeedback && "hover:border-primary hover:bg-primary/5",
-              showFeedback && i === step.data!.correct_index && "border-emerald-500 bg-emerald-50",
-              showFeedback && step.picked === i && i !== step.data!.correct_index && "border-rose-500 bg-rose-50",
+              showFeedback && i === step.data!.correct_index && "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15",
+              showFeedback && step.picked === i && i !== step.data!.correct_index && "border-rose-500 bg-rose-50 dark:bg-rose-500/15",
             )}
           >
             {s}
@@ -305,7 +305,7 @@ function MisuseStep({
       </div>
       {showFeedback && (
         <>
-          <div className={cn("mt-4 rounded-lg border p-3 text-sm", correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900")}>
+          <div className={cn("mt-4 rounded-lg border p-3 text-sm", correct ? "border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-200" : "border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 text-rose-900 dark:text-rose-200")}>
             {step.data.explanation}
           </div>
           <Button className="mt-4 w-full" onClick={() => onDone(correct)}>Continue</Button>
@@ -358,9 +358,9 @@ function WriteStep({
       {step.result && (
         <>
           <div className={cn("mt-4 rounded-lg border p-4 text-sm",
-            step.result.verdict === "correct" && "border-emerald-200 bg-emerald-50",
-            step.result.verdict === "awkward" && "border-amber-200 bg-amber-50",
-            step.result.verdict === "wrong" && "border-rose-200 bg-rose-50",
+            step.result.verdict === "correct" && "border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15",
+            step.result.verdict === "awkward" && "border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15",
+            step.result.verdict === "wrong" && "border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15",
           )}>
             <div className="mb-1 text-xs font-semibold uppercase tracking-wide">
               {step.result.verdict}

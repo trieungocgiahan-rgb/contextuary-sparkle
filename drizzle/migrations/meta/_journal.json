@@ -15,6 +15,13 @@
       "when": 1797504998171,
       "tag": "0001_restrict_sat_words_read_to_signed_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797505353327,
+      "tag": "0002_add_word_contexts",
+      "breakpoints": true
     }
   ]
 }

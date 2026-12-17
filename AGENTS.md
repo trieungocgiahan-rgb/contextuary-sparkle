@@ -11,3 +11,6 @@
 
 ## Sitemap
 - Use the router-derived sitemap helper and require an explicit staticData.sitemap decision on every route; exclude the authenticated subtree so private pages cannot be advertised.
+
+## AI calls
+- New AI Gateway calls use `@lovable.dev/ai-gateway` in a `*.server.ts` helper (types in `src/generated/ai-gateway`); existing Vercel AI SDK calls stay until deliberately migrated, so one feature never mixes both.

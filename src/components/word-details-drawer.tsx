@@ -2,7 +2,10 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Volume2, Star, Trash2 } from "lucide-react";
+import { Volume2, Star, Trash2, Layers, Loader2, AlertTriangle } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { generateWordContexts } from "@/lib/contexts.functions";
 import { STATUS_OPTIONS, STATUS_META } from "@/lib/vocab";
 import type { WordRow } from "@/lib/vocab.functions";
 import { toast } from "sonner";
@@ -122,6 +125,8 @@ export function WordDetailsDrawer({
           </Section>
         )}
 
+        <ContextsSection word={word} />
+
         {word.collocations.length > 0 && (
           <Section title="Common collocations">
             <div className="flex flex-wrap gap-1.5">
@@ -139,7 +144,7 @@ export function WordDetailsDrawer({
                 <div className="mb-1 text-xs font-medium text-muted-foreground">Synonyms</div>
                 <div className="flex flex-wrap gap-1.5">
                   {word.synonyms.map((s, i) => (
-                    <Badge key={i} className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">{s}</Badge>
+                    <Badge key={i} className="bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-500/20">{s}</Badge>
                   ))}
                 </div>
               </div>
@@ -149,7 +154,7 @@ export function WordDetailsDrawer({
                 <div className="mb-1 text-xs font-medium text-muted-foreground">Antonyms</div>
                 <div className="flex flex-wrap gap-1.5">
                   {word.antonyms.map((s, i) => (
-                    <Badge key={i} className="bg-rose-100 text-rose-800 hover:bg-rose-100">{s}</Badge>
+                    <Badge key={i} className="bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-500/20">{s}</Badge>
                   ))}
                 </div>
               </div>
@@ -175,6 +180,56 @@ export function WordDetailsDrawer({
   );
 }
 
+function ContextsSection({ word }: { word: WordRow }) {
+  const qc = useQueryClient();
+  const lookup = useServerFn(generateWordContexts);
+  const load = useMutation({
+    mutationFn: () => lookup({ data: { wordId: word.id } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["words"] }),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Couldn't look up other meanings"),
+  });
+  const contexts = word.contexts;
+
+  return (
+    <Section title="Other meanings in context">
+      {contexts === null && (
+        <div className="rounded-lg border border-dashed p-3">
+          <p className="mb-2 text-sm text-muted-foreground">
+            A familiar word can mean something else in a different context. See where "{word.word}" is easy to misread.
+          </p>
+          <Button size="sm" variant="outline" onClick={() => load.mutate()} disabled={load.isPending}>
+            {load.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Layers className="mr-1 h-4 w-4" />}
+            {load.isPending ? "Looking up…" : "See more contexts"}
+          </Button>
+        </div>
+      )}
+      {contexts !== null && contexts.length === 0 && (
+        <p className="text-sm text-muted-foreground">No other common meanings for this word.</p>
+      )}
+      {contexts !== null && contexts.length > 0 && (
+        <ol className="space-y-3">
+          {contexts.map((c, i) => (
+            <li key={i} className="rounded-lg border p-3 text-sm">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="font-semibold">{c.vietnamese_meaning}</span>
+                {c.part_of_speech && <Badge variant="secondary">{c.part_of_speech}</Badge>}
+              </div>
+              {c.label && <div className="text-xs text-muted-foreground">{c.label}</div>}
+              <p className="mt-2 rounded-md bg-muted/40 p-2.5">{highlightWord(c.example, word.word)}</p>
+              {c.pitfall && (
+                <p className="mt-2 flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-2.5 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span><span className="font-semibold">Dễ nhầm: </span>{c.pitfall}</span>
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </Section>
+  );
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mt-6">
@@ -187,10 +242,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function highlightWord(sentence: string, word: string) {
-  const re = new RegExp(`(${word})`, "gi");
+  const stem = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/(e|y)$/i, "");
+  const re = new RegExp(`(\\b${stem}\\w*)`, "gi");
   const parts = sentence.split(re);
   return parts.map((p, i) =>
-    p.toLowerCase() === word.toLowerCase() ? (
+    i % 2 === 1 ? (
       <strong key={i} className="text-primary">{p}</strong>
     ) : (
       <span key={i}>{p}</span>

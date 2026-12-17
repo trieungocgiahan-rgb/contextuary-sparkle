@@ -136,7 +136,7 @@ export function DailyPicksBar({
   const showEmpty = !picksQ.isLoading && items.length === 0 && !hasMore;
 
   return (
-    <div className={`mb-4 rounded-2xl border border-border/70 bg-white shadow-sm ${collapsed ? "p-2.5" : "p-4"}`}>
+    <div className={`mb-4 rounded-2xl border border-border/70 bg-card shadow-sm ${collapsed ? "p-2.5" : "p-4"}`}>
       <div className={`flex flex-wrap items-center justify-between gap-2 ${collapsed ? "" : "mb-3"}`}>
         <button
           type="button"
@@ -173,14 +173,14 @@ export function DailyPicksBar({
           <button
             aria-label="Scroll left"
             onClick={() => scrollBy(-1)}
-            className="absolute left-1 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 shadow-sm transition hover:bg-white sm:flex"
+            className="absolute left-1 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card/95 shadow-sm transition hover:bg-card sm:flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             aria-label="Scroll right"
             onClick={() => scrollBy(1)}
-            className="absolute right-1 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 shadow-sm transition hover:bg-white sm:flex"
+            className="absolute right-1 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card/95 shadow-sm transition hover:bg-card sm:flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -262,7 +262,7 @@ function Chip({
           setFlashing(true);
           setTimeout(onAdd, 180);
         }}
-        className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-primary shadow transition hover:scale-110 sm:h-7 sm:w-7"
+        className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-violet-700 shadow transition hover:scale-110 sm:h-7 sm:w-7"
       >
         {flashing ? <Check className="h-4 w-4 sm:h-3.5 sm:w-3.5" /> : <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />}
       </button>
