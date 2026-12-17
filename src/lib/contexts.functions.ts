@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parseContexts, type WordContext } from "./word-contexts";
+import { primaryMeaning } from "./vocab";
 
 /**
  * Looks up the other meanings of one of the user's words (in different contexts)
@@ -28,7 +29,7 @@ export const generateWordContexts = createServerFn({ method: "POST" })
     if (existing) return existing;
 
     const word = row.word.trim().toLowerCase();
-    const cacheKey = `contexts:${word}`;
+    const cacheKey = `contexts-v2:${word}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cached } = await supabaseAdmin
       .from("word_details_cache")
@@ -39,7 +40,7 @@ export const generateWordContexts = createServerFn({ method: "POST" })
     let contexts = parseContexts(cached?.payload);
     if (!contexts) {
       const { fetchWordContexts } = await import("./contexts.server");
-      contexts = await fetchWordContexts(word, row.vietnamese_meaning);
+      contexts = await fetchWordContexts(word, primaryMeaning(row.vietnamese_meaning));
       await supabaseAdmin
         .from("word_details_cache")
         .upsert({ word: cacheKey, payload: contexts }, { onConflict: "word" });

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parseContexts, type WordContext } from "./word-contexts";
+import { primaryMeaning } from "./vocab";
 
 export type WordRow = {
   id: string;
@@ -38,6 +39,7 @@ export const listWords = createServerFn({ method: "GET" })
       ...w,
       examples: Array.isArray(w.examples) ? (w.examples as string[]) : [],
       contexts: parseContexts(w.contexts),
+      vietnamese_meaning: primaryMeaning(w.vietnamese_meaning),
     })) as WordRow[];
   });
 

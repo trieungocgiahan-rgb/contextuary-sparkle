@@ -54,7 +54,7 @@ For the SAT word: "${data.word}"
 
 Return concise, high-quality content for a Vietnamese learner:
 - ipa: British/General American IPA in slashes, e.g. /juːˈbɪkwɪtəs/
-- vietnamese_meaning: 1 short line, the core Vietnamese meaning
+- vietnamese_meaning: 1 short line with exactly ONE meaning: the sense that matters most for SAT reading. Do not list other senses, do not use ";" and do not add notes in parentheses. Other senses are shown to the learner separately.
 - nuance_note: 2–4 short Vietnamese sentences explaining nuance and when to use it vs simpler synonyms
 - examples: exactly 3 SAT-style English example sentences that each use the exact word "${data.word}" (or a natural inflection)
 - collocations: 3–5 short English phrase pairings

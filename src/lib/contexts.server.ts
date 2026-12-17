@@ -32,7 +32,8 @@ Meaning the learner already knows (Vietnamese): ${knownMeaning ? `"${knownMeanin
 List the OTHER meanings of "${word}" that a Vietnamese high-school student preparing for the SAT is likely to meet in reading passages and is likely to misread because they only know the meaning above.
 
 Rules:
-- Return 2 to 4 senses, most test-relevant first. Each sense must be clearly different from the known meaning and from each other. Include a different part of speech when it exists.
+- If the known meaning is a rare, literary or older sense, the FIRST sense you return must be the common everyday meaning, and its label must start with "Common meaning:".
+- Return 1 to 4 senses, most useful first. Each sense must be clearly different from the known meaning and from each other. Include a different part of speech when it exists.
 - If the word really has only one meaning, return an empty list. Never invent a sense.
 - label: a short English gloss of the sense (max 8 words).
 - part_of_speech: noun, verb, adjective or adverb.

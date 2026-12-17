@@ -40,3 +40,13 @@ export function findExistingWord<T extends { word: string }>(words: readonly T[]
   if (!w) return null;
   return words.find((x) => x.word.trim().toLowerCase() === w) ?? null;
 }
+
+/**
+ * A word shows one meaning only; its other meanings live under "Other meanings in context".
+ * Older entries stored several senses separated by ";", so keep the first one.
+ */
+export function primaryMeaning(meaning: string | null): string | null {
+  if (!meaning) return meaning;
+  const first = (meaning.split(";")[0] ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  return first || meaning.trim();
+}
