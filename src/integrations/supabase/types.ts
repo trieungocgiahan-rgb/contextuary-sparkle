@@ -19,21 +19,22 @@ export type Database = {
           cache_key: string
           created_at: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           created_at?: string
           id?: string
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
         Update: {
           cache_key?: string
           created_at?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -47,6 +48,7 @@ export type Database = {
           user_id: string
           words_added: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -75,6 +77,7 @@ export type Database = {
           theme: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_goal?: number
@@ -105,6 +108,7 @@ export type Database = {
           user_id: string
           word_id: string
         }
+        ComputedFields: never
         Insert: {
           correct?: boolean
           created_at?: string
@@ -149,6 +153,7 @@ export type Database = {
           total_questions: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -186,6 +191,7 @@ export type Database = {
           vietnamese_meaning: string | null
           word: string
         }
+        ComputedFields: never
         Insert: {
           collocations?: string[]
           created_at?: string
@@ -232,6 +238,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -255,6 +262,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -272,17 +280,18 @@ export type Database = {
       word_details_cache: {
         Row: {
           created_at: string
-          payload: Json
+          payload: NonNullable<Json>
           word: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          payload: Json
+          payload: NonNullable<Json>
           word: string
         }
         Update: {
           created_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           word?: string
         }
         Relationships: []
@@ -292,7 +301,7 @@ export type Database = {
           antonyms: string[]
           collocations: string[]
           created_at: string
-          examples: Json
+          examples: NonNullable<Json>
           id: string
           ipa: string | null
           is_favorite: boolean
@@ -307,11 +316,12 @@ export type Database = {
           vietnamese_meaning: string | null
           word: string
         }
+        ComputedFields: never
         Insert: {
           antonyms?: string[]
           collocations?: string[]
           created_at?: string
-          examples?: Json
+          examples?: NonNullable<Json>
           id?: string
           ipa?: string | null
           is_favorite?: boolean
@@ -330,7 +340,7 @@ export type Database = {
           antonyms?: string[]
           collocations?: string[]
           created_at?: string
-          examples?: Json
+          examples?: NonNullable<Json>
           id?: string
           ipa?: string | null
           is_favorite?: boolean
@@ -375,7 +385,7 @@ export type Database = {
         Returns: undefined
       }
       admin_list_review_words: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           frequency_rank: number
           id: string
@@ -392,7 +402,7 @@ export type Database = {
         Args: { _rank: number; _word: string }
         Returns: string
       }
-      count_daily_picks: { Args: never; Returns: number }
+      count_daily_picks: { Args: Record<PropertyKey, never>; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
